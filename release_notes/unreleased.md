@@ -1,3 +1,5 @@
-# Bug Fixes
+# Breaking Changes
 
-* Replaced the source-only `parse` dependency with a wheel so the connector can install.
+# Features
+
+# Bug Fixes
