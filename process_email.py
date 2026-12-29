@@ -37,7 +37,6 @@ from requests.structures import CaseInsensitiveDict
 
 from imap_security import URI_REGEX
 
-
 _container_common = {
     "run_automation": False
 }  # Don't run any playbooks, when this artifact is added
@@ -751,13 +750,11 @@ class ProcessEmail:
             if curr_key.lower().startswith("body"):
                 body = cef_artifact["emailHeaders"].pop(curr_key)
                 body_key = None
-            elif curr_key == "parentInternetMessageId":
-                curr_value = cef_artifact["emailHeaders"].pop(curr_key)
-                cef_artifact.update({curr_key: curr_value})
-            elif curr_key == "parentGuid":
-                curr_value = cef_artifact["emailHeaders"].pop(curr_key)
-                cef_artifact.update({curr_key: curr_value})
-            elif curr_key == "emailGuid":
+            elif (
+                curr_key == "parentInternetMessageId"
+                or curr_key == "parentGuid"
+                or curr_key == "emailGuid"
+            ):
                 curr_value = cef_artifact["emailHeaders"].pop(curr_key)
                 cef_artifact.update({curr_key: curr_value})
 

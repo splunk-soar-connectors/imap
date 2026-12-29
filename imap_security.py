@@ -16,7 +16,6 @@ from pathlib import Path
 
 from imapclient import imap_utf7
 
-
 MAX_IMAP_UID = (1 << 32) - 1
 SOAR_CA_BUNDLE = Path("/opt/phantom/etc/cacerts.pem")
 URI_REGEX = (
