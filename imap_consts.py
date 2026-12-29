@@ -64,10 +64,16 @@ IMAP_FETCH_ID_FAILED = "Fetch for uuid: {muuid} failed, reason: {excep}"
 IMAP_FETCH_ID_FAILED_RESULT = "Fetch for uuid: {muuid} failed, result: {result}, data: {data}"
 IMAP_VALIDATE_INTEGER_MESSAGE = "Please provide a valid integer value in the {key} parameter"
 IMAP_ERROR_CODE_MESSAGE = "Error code unavailable"
-IMAP_ERROR_MESSAGE = "Unknown error occurred. Please check the asset configuration and|or action parameters"
+IMAP_ERROR_MESSAGE = (
+    "Unknown error occurred. Please check the asset configuration and|or action parameters"
+)
 IMAP_EXCEPTION_ERROR_MESSAGE = "Error Code: {0}. Error Message: {1}"
-IMAP_REQUIRED_PARAM_OAUTH = "ERROR: {0} is a required parameter for OAuth Authentication, please specify one."
-IMAP_REQUIRED_PARAM_BASIC = "ERROR: {0} is a required parameter for Basic Authentication, please specify one."
+IMAP_REQUIRED_PARAM_OAUTH = (
+    "ERROR: {0} is a required parameter for OAuth Authentication, please specify one."
+)
+IMAP_REQUIRED_PARAM_BASIC = (
+    "ERROR: {0} is a required parameter for Basic Authentication, please specify one."
+)
 IMAP_GENERAL_ERROR_MESSAGE = "{}. Details: {}"
 IMAP_STATE_FILE_CORRUPT_ERROR = (
     "Error occurred while loading the state file due to its unexpected format. "

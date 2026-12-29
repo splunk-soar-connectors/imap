@@ -15,7 +15,13 @@ import re
 import ssl
 from unittest.mock import MagicMock, patch
 
-from imap_security import MAX_IMAP_UID, URI_REGEX, create_ssl_context, quote_imap_mailbox, validate_imap_uid
+from imap_security import (
+    MAX_IMAP_UID,
+    URI_REGEX,
+    create_ssl_context,
+    quote_imap_mailbox,
+    validate_imap_uid,
+)
 
 
 def _assert_value_error(function, value, expected_message):
@@ -33,7 +39,21 @@ def test_validate_imap_uid_accepts_nonzero_32_bit_values():
 
 
 def test_validate_imap_uid_rejects_values_outside_rfc_3501_uniqueid_grammar():
-    for uid in (None, True, 0, "0", -1, "-1", "01", "1.0", "1e2", " 1", "1 ", "\u0661", MAX_IMAP_UID + 1):
+    for uid in (
+        None,
+        True,
+        0,
+        "0",
+        -1,
+        "-1",
+        "01",
+        "1.0",
+        "1e2",
+        " 1",
+        "1 ",
+        "\u0661",
+        MAX_IMAP_UID + 1,
+    ):
         _assert_value_error(validate_imap_uid, uid, "positive IMAP UID")
 
 

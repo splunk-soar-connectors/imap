@@ -28,7 +28,13 @@ URI_REGEX = (
 def validate_imap_uid(value):
     """Return an RFC 3501 unique identifier in canonical string form."""
     uid = str(value)
-    if not uid or not uid.isascii() or not uid.isdecimal() or uid[0] == "0" or int(uid) > MAX_IMAP_UID:
+    if (
+        not uid
+        or not uid.isascii()
+        or not uid.isdecimal()
+        or uid[0] == "0"
+        or int(uid) > MAX_IMAP_UID
+    ):
         raise ValueError(f"Email ID must be a positive IMAP UID between 1 and {MAX_IMAP_UID}")
     return uid
 

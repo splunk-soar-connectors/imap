@@ -136,14 +136,18 @@ class RequestStateHandler:
 
         try:
             if state.get("oauth_token") and state.get("oauth_token", {}).get("access_token"):
-                state["oauth_token"]["access_token"] = encryption_helper.encrypt(state["oauth_token"]["access_token"], self._asset_id)
+                state["oauth_token"]["access_token"] = encryption_helper.encrypt(
+                    state["oauth_token"]["access_token"], self._asset_id
+                )
         except Exception as ex:
             if connector:
                 connector.error_print(f"{IMAP_ENCRYPTION_ERROR}: {ex!s}")
 
         try:
             if state.get("oauth_token") and state.get("oauth_token", {}).get("refresh_token"):
-                state["oauth_token"]["refresh_token"] = encryption_helper.encrypt(state["oauth_token"]["refresh_token"], self._asset_id)
+                state["oauth_token"]["refresh_token"] = encryption_helper.encrypt(
+                    state["oauth_token"]["refresh_token"], self._asset_id
+                )
         except Exception as ex:
             if connector:
                 connector.error_print(f"{IMAP_ENCRYPTION_ERROR}: {ex!s}")
@@ -155,7 +159,9 @@ class RequestStateHandler:
             return state
         try:
             if state.get("oauth_token") and state.get("oauth_token", {}).get("access_token"):
-                state["oauth_token"]["access_token"] = encryption_helper.decrypt(state["oauth_token"]["access_token"], self._asset_id)
+                state["oauth_token"]["access_token"] = encryption_helper.decrypt(
+                    state["oauth_token"]["access_token"], self._asset_id
+                )
         except Exception as ex:
             state["oauth_token"]["access_token"] = None
             if connector:
@@ -163,7 +169,9 @@ class RequestStateHandler:
 
         try:
             if state.get("oauth_token") and state.get("oauth_token", {}).get("refresh_token"):
-                state["oauth_token"]["refresh_token"] = encryption_helper.decrypt(state["oauth_token"]["refresh_token"], self._asset_id)
+                state["oauth_token"]["refresh_token"] = encryption_helper.decrypt(
+                    state["oauth_token"]["refresh_token"], self._asset_id
+                )
         except Exception as ex:
             state["oauth_token"]["refresh_token"] = None
             if connector:
