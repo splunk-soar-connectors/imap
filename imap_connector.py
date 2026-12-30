@@ -32,7 +32,7 @@ from parse import parse
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from imap_consts import *
+import imap_consts as consts
 from imap_security import create_ssl_context, quote_imap_mailbox, validate_imap_uid
 from process_email import ProcessEmail
 from request_handler import RequestStateHandler, _get_dir_name_from_app_name
@@ -62,7 +62,7 @@ class ImapConnector(BaseConnector):
         """
 
         error_code = None
-        error_message = IMAP_ERROR_MESSAGE
+        error_message = consts.IMAP_ERROR_MESSAGE
 
         self.error_print("Error occurred.", e)
 
@@ -96,14 +96,14 @@ class ImapConnector(BaseConnector):
         try:
             if not float(parameter).is_integer():
                 action_result.set_status(
-                    phantom.APP_ERROR, IMAP_VALIDATE_INTEGER_MESSAGE.format(key=key)
+                    phantom.APP_ERROR, consts.IMAP_VALIDATE_INTEGER_MESSAGE.format(key=key)
                 )
                 return None
             parameter = int(parameter)
 
         except Exception:
             action_result.set_status(
-                phantom.APP_ERROR, IMAP_VALIDATE_INTEGER_MESSAGE.format(key=key)
+                phantom.APP_ERROR, consts.IMAP_VALIDATE_INTEGER_MESSAGE.format(key=key)
             )
             return None
 
@@ -122,7 +122,7 @@ class ImapConnector(BaseConnector):
         return parameter
 
     def make_rest_call(self, action_result, url, verify=False):
-        r = requests.get(url, verify=verify, timeout=DEFAULT_REQUEST_TIMEOUT)
+        r = requests.get(url, verify=verify, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
         if not r:
             message = f"Status Code: {r.status_code}"
             if r.text:
@@ -292,7 +292,7 @@ class ImapConnector(BaseConnector):
             "client_secret": client_secret,
         }
         try:
-            r = requests.post(request_url, data=body, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.post(request_url, data=body, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
         except Exception as e:
             return phantom.APP_ERROR, f"Error refreshing token: {e!s}"
 
@@ -381,13 +381,17 @@ class ImapConnector(BaseConnector):
             required_params = ["username", "password"]
             for key in required_params:
                 if not config.get(key):
-                    return self.set_status(phantom.APP_ERROR, IMAP_REQUIRED_PARAM_BASIC.format(key))
+                    return self.set_status(
+                        phantom.APP_ERROR, consts.IMAP_REQUIRED_PARAM_BASIC.format(key)
+                    )
 
         elif config.get("auth_type", "Basic") == "OAuth":
             required_params = ["client_id", "client_secret", "auth_url", "token_url"]
             for key in required_params:
                 if not config.get(key):
-                    return self.set_status(phantom.APP_ERROR, IMAP_REQUIRED_PARAM_OAUTH.format(key))
+                    return self.set_status(
+                        phantom.APP_ERROR, consts.IMAP_REQUIRED_PARAM_OAUTH.format(key)
+                    )
 
         else:
             return self.set_status(
@@ -431,7 +435,7 @@ class ImapConnector(BaseConnector):
         config = self.get_config()
         is_oauth = config.get("auth_type", "Basic") == "OAuth"
 
-        use_ssl = config[IMAP_JSON_USE_SSL]
+        use_ssl = config[consts.IMAP_JSON_USE_SSL]
         server = config[phantom.APP_JSON_SERVER]
         ssl_context = create_ssl_context(config.get("verify_server_cert", True))
 
@@ -448,10 +452,12 @@ class ImapConnector(BaseConnector):
             error_text = self._get_error_message_from_exception(e)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IMAP_GENERAL_ERROR_MESSAGE.format(IMAP_ERROR_CONNECTING_TO_SERVER, error_text),
+                consts.IMAP_GENERAL_ERROR_MESSAGE.format(
+                    consts.IMAP_ERROR_CONNECTING_TO_SERVER, error_text
+                ),
             )
 
-        self.save_progress(IMAP_CONNECTED_TO_SERVER)
+        self.save_progress(consts.IMAP_CONNECTED_TO_SERVER)
 
         # Basic authentication must never send mailbox credentials over a
         # cleartext connection. Assets that explicitly disable implicit TLS
@@ -493,14 +499,18 @@ class ImapConnector(BaseConnector):
                 return self._connect_to_server(action_result, False)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IMAP_GENERAL_ERROR_MESSAGE.format(IMAP_ERROR_LOGGING_IN_TO_SERVER, error_text),
+                consts.IMAP_GENERAL_ERROR_MESSAGE.format(
+                    consts.IMAP_ERROR_LOGGING_IN_TO_SERVER, error_text
+                ),
             )
 
         if result != "OK":
             self.debug_print(f"Logging in error, result: {result} data: {data}")
-            return action_result.set_status(phantom.APP_ERROR, IMAP_ERROR_LOGGING_IN_TO_SERVER)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.IMAP_ERROR_LOGGING_IN_TO_SERVER
+            )
 
-        self.save_progress(IMAP_LOGGED_IN)
+        self.save_progress(consts.IMAP_LOGGED_IN)
 
         # List imap data
         try:
@@ -509,12 +519,14 @@ class ImapConnector(BaseConnector):
             error_text = self._get_error_message_from_exception(e)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IMAP_GENERAL_ERROR_MESSAGE.format(IMAP_ERROR_LISTING_FOLDERS, error_text),
+                consts.IMAP_GENERAL_ERROR_MESSAGE.format(
+                    consts.IMAP_ERROR_LISTING_FOLDERS, error_text
+                ),
             )
 
-        self.save_progress(IMAP_GOT_LIST_FOLDERS)
+        self.save_progress(consts.IMAP_GOT_LIST_FOLDERS)
 
-        self._folder_name = config.get(IMAP_JSON_FOLDER, "inbox")
+        self._folder_name = config.get(consts.IMAP_JSON_FOLDER, "inbox")
         try:
             mailbox = quote_imap_mailbox(self._folder_name)
         except ValueError as e:
@@ -526,18 +538,19 @@ class ImapConnector(BaseConnector):
             error_text = self._get_error_message_from_exception(e)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IMAP_GENERAL_ERROR_MESSAGE.format(
-                    IMAP_ERROR_SELECTING_FOLDER.format(folder=self._folder_name), error_text
+                consts.IMAP_GENERAL_ERROR_MESSAGE.format(
+                    consts.IMAP_ERROR_SELECTING_FOLDER.format(folder=self._folder_name), error_text
                 ),
             )
 
         if result != "OK":
             self.debug_print(f"Error selecting folder, result: {result} data: {data}")
             return action_result.set_status(
-                phantom.APP_ERROR, IMAP_ERROR_SELECTING_FOLDER.format(folder=self._folder_name)
+                phantom.APP_ERROR,
+                consts.IMAP_ERROR_SELECTING_FOLDER.format(folder=self._folder_name),
             )
 
-        self.save_progress(IMAP_SELECTED_FOLDER.format(folder=self._folder_name))
+        self.save_progress(consts.IMAP_SELECTED_FOLDER.format(folder=self._folder_name))
 
         no_of_emails = data[0]
         self.debug_print(f"Total emails: {no_of_emails}")
@@ -654,8 +667,8 @@ class ImapConnector(BaseConnector):
                 return (
                     action_result.set_status(
                         phantom.APP_ERROR,
-                        IMAP_GENERAL_ERROR_MESSAGE.format(
-                            IMAP_ERROR_SELECTING_FOLDER.format(folder=folder), error_text
+                        consts.IMAP_GENERAL_ERROR_MESSAGE.format(
+                            consts.IMAP_ERROR_SELECTING_FOLDER.format(folder=folder), error_text
                         ),
                     ),
                     email_data,
@@ -666,13 +679,13 @@ class ImapConnector(BaseConnector):
                 self.debug_print(f"Error selecting folder, result: {result} data: {data}")
                 return (
                     action_result.set_status(
-                        phantom.APP_ERROR, IMAP_ERROR_SELECTING_FOLDER.format(folder=folder)
+                        phantom.APP_ERROR, consts.IMAP_ERROR_SELECTING_FOLDER.format(folder=folder)
                     ),
                     email_data,
                     data_time_info,
                 )
 
-            self.save_progress(IMAP_SELECTED_FOLDER.format(folder=folder))
+            self.save_progress(consts.IMAP_SELECTED_FOLDER.format(folder=folder))
 
         # query for the whole email body
         str_muuid = str(muuid)
@@ -682,18 +695,23 @@ class ImapConnector(BaseConnector):
             error_text = self._get_error_message_from_exception(e)
             return (
                 action_result.set_status(
-                    phantom.APP_ERROR, IMAP_FETCH_ID_FAILED.format(muuid=muuid, excep=error_text)
+                    phantom.APP_ERROR,
+                    consts.IMAP_FETCH_ID_FAILED.format(muuid=muuid, excep=error_text),
                 ),
                 email_data,
                 data_time_info,
             )
 
         if result != "OK":
-            self.save_progress(IMAP_FETCH_ID_FAILED_RESULT, muuid=muuid, result=result, data=data)
+            self.save_progress(
+                consts.IMAP_FETCH_ID_FAILED_RESULT, muuid=muuid, result=result, data=data
+            )
             return (
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    IMAP_FETCH_ID_FAILED_RESULT.format(muuid=muuid, result=result, data=data),
+                    consts.IMAP_FETCH_ID_FAILED_RESULT.format(
+                        muuid=muuid, result=result, data=data
+                    ),
                 ),
                 email_data,
                 data_time_info,
@@ -771,7 +789,7 @@ class ImapConnector(BaseConnector):
     def _get_email_ids_to_process(self, max_emails, lower_id, manner, persist_overflow=True):
         max_emails = int(max_emails)
 
-        if manner == IMAP_INGEST_LATEST_EMAILS and persist_overflow:
+        if manner == consts.IMAP_INGEST_LATEST_EMAILS and persist_overflow:
             pending_uids = [int(uid) for uid in self._state.get("pending_email_uids", [])]
             if pending_uids:
                 selected_uids = pending_uids[-max_emails:]
@@ -813,7 +831,7 @@ class ImapConnector(BaseConnector):
         # sort it
         uids.sort()
 
-        if manner == IMAP_INGEST_LATEST_EMAILS:
+        if manner == consts.IMAP_INGEST_LATEST_EMAILS:
             self.save_progress(
                 f"Getting {max_emails} MOST RECENT emails uids since uid(inclusive) {lower_id}"
             )
@@ -852,7 +870,7 @@ class ImapConnector(BaseConnector):
         )
 
         try:
-            r = requests.get(url, verify=verify, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(url, verify=verify, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
             resp_json = r.json()
         except Exception as e:
             error_text = self._get_error_message_from_exception(e)
@@ -875,12 +893,14 @@ class ImapConnector(BaseConnector):
     def _get_email(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        email_id = param.get(IMAP_JSON_ID)
+        email_id = param.get(consts.IMAP_JSON_ID)
         container_id = None
         folder = None
-        if param.get(IMAP_JSON_CONTAINER_ID) is not None:
+        if param.get(consts.IMAP_JSON_CONTAINER_ID) is not None:
             container_id = self.validate_integers(
-                action_result, param.get(IMAP_JSON_CONTAINER_ID), IMAP_JSON_CONTAINER_ID
+                action_result,
+                param.get(consts.IMAP_JSON_CONTAINER_ID),
+                consts.IMAP_JSON_CONTAINER_ID,
             )
             if container_id is None:
                 return action_result.get_status()
@@ -910,7 +930,7 @@ class ImapConnector(BaseConnector):
                 return action_result.get_status()
 
             is_diff = False
-            folder = param.get(IMAP_JSON_FOLDER, "")
+            folder = param.get(consts.IMAP_JSON_FOLDER, "")
             if folder and folder != self._folder_name:
                 is_diff = True
                 self._folder_name = folder
@@ -940,7 +960,7 @@ class ImapConnector(BaseConnector):
 
         action_result.add_data(mail_header_dict)
 
-        ingest_email = param.get(IMAP_JSON_INGEST_EMAIL, False)
+        ingest_email = param.get(consts.IMAP_JSON_INGEST_EMAIL, False)
 
         if not ingest_email:
             return action_result.set_status(phantom.APP_SUCCESS, "Email not ingested.")
@@ -977,7 +997,7 @@ class ImapConnector(BaseConnector):
         # Get the maximum number of emails that we can pull, same as container count
         max_emails = self.validate_integers(
             action_result,
-            param.get(phantom.APP_JSON_CONTAINER_COUNT, IMAP_DEFAULT_CONTAINER_COUNT),
+            param.get(phantom.APP_JSON_CONTAINER_COUNT, consts.IMAP_DEFAULT_CONTAINER_COUNT),
             "container_count",
         )
         if not max_emails:
@@ -987,7 +1007,7 @@ class ImapConnector(BaseConnector):
         ret_val, ret_msg, email_ids = self._get_email_ids_to_process(
             max_emails,
             1,
-            config[IMAP_JSON_INGEST_MANNER],
+            config[consts.IMAP_JSON_INGEST_MANNER],
             persist_overflow=False,
         )
 
@@ -1027,17 +1047,17 @@ class ImapConnector(BaseConnector):
         config = self.get_config()
 
         # default the max emails to the normal on_poll max emails
-        max_emails = config[IMAP_JSON_MAX_EMAILS]
+        max_emails = config[consts.IMAP_JSON_MAX_EMAILS]
 
         # Get the email ids that we will be querying for, different set for first run
         if self._state.get("first_run", True):
             # set the config to _not_ first run
             self._state["first_run"] = False
-            max_emails = config[IMAP_JSON_FIRST_RUN_MAX_EMAILS]
+            max_emails = config[consts.IMAP_JSON_FIRST_RUN_MAX_EMAILS]
             self.save_progress("First time Ingestion detected.")
 
         ret_val, ret_msg, email_ids = self._get_email_ids_to_process(
-            max_emails, lower_id, config[IMAP_JSON_INGEST_MANNER]
+            max_emails, lower_id, config[consts.IMAP_JSON_INGEST_MANNER]
         )
 
         if phantom.is_fail(ret_val):
@@ -1079,12 +1099,12 @@ class ImapConnector(BaseConnector):
 
         # Connect to the server
         if phantom.is_fail(self._connect_to_server_helper(action_result)):
-            self.save_progress(IMAP_ERROR_CONNECTIVITY_TEST)
+            self.save_progress(consts.IMAP_ERROR_CONNECTIVITY_TEST)
             self.save_progress(action_result.get_message())
             return action_result.get_status()
 
-        self.save_progress(IMAP_SUCCESS_CONNECTIVITY_TEST)
-        return action_result.set_status(phantom.APP_SUCCESS, IMAP_SUCCESS_CONNECTIVITY_TEST)
+        self.save_progress(consts.IMAP_SUCCESS_CONNECTIVITY_TEST)
+        return action_result.set_status(phantom.APP_SUCCESS, consts.IMAP_SUCCESS_CONNECTIVITY_TEST)
 
     def handle_action(self, param):
         """Function that handles all the actions
@@ -1148,7 +1168,7 @@ if __name__ == "__main__":
         try:
             print("Accessing the Login page")
             login_url = f"{BaseConnector._get_phantom_base_url()}login"
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -1166,7 +1186,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.DEFAULT_REQUEST_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:

@@ -21,7 +21,7 @@ import encryption_helper
 import requests
 from django.http import HttpResponse
 
-from imap_consts import *
+import imap_consts as consts
 
 
 def handle_request(request, path_parts):
@@ -65,7 +65,9 @@ class IMAPRequestHandler:
         }
 
         try:
-            r = requests.post(token_url, data=body, proxies=proxy, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.post(
+                token_url, data=body, proxies=proxy, timeout=consts.DEFAULT_REQUEST_TIMEOUT
+            )
             r.raise_for_status()
             resp_json = r.json()
         except Exception as e:
@@ -141,7 +143,7 @@ class RequestStateHandler:
                 )
         except Exception as ex:
             if connector:
-                connector.error_print(f"{IMAP_ENCRYPTION_ERROR}: {ex!s}")
+                connector.error_print(f"{consts.IMAP_ENCRYPTION_ERROR}: {ex!s}")
 
         try:
             if state.get("oauth_token") and state.get("oauth_token", {}).get("refresh_token"):
@@ -150,7 +152,7 @@ class RequestStateHandler:
                 )
         except Exception as ex:
             if connector:
-                connector.error_print(f"{IMAP_ENCRYPTION_ERROR}: {ex!s}")
+                connector.error_print(f"{consts.IMAP_ENCRYPTION_ERROR}: {ex!s}")
         state["is_encrypted"] = True
         return state
 
@@ -165,7 +167,7 @@ class RequestStateHandler:
         except Exception as ex:
             state["oauth_token"]["access_token"] = None
             if connector:
-                connector.error_print(f"{IMAP_DECRYPTION_ERROR}: {ex!s}")
+                connector.error_print(f"{consts.IMAP_DECRYPTION_ERROR}: {ex!s}")
 
         try:
             if state.get("oauth_token") and state.get("oauth_token", {}).get("refresh_token"):
@@ -175,7 +177,7 @@ class RequestStateHandler:
         except Exception as ex:
             state["oauth_token"]["refresh_token"] = None
             if connector:
-                connector.error_print(f"{IMAP_DECRYPTION_ERROR}: {ex!s}")
+                connector.error_print(f"{consts.IMAP_DECRYPTION_ERROR}: {ex!s}")
 
         state["is_encrypted"] = False
 
