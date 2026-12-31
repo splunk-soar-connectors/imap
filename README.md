@@ -1,7 +1,7 @@
 # IMAP
 
 Publisher: Splunk <br>
-Connector Version: 5.0.2 <br>
+Connector Version: 5.0.3 <br>
 Product Vendor: Generic <br>
 Product Name: IMAP <br>
 Minimum Product Version: 7.0.0
