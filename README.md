@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 5.0.2 <br>
 Product Vendor: Generic <br>
 Product Name: IMAP <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app supports email ingestion and various investigative actions over IMAP
 

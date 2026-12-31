@@ -11,14 +11,14 @@
     "product_vendor": "Generic",
     "product_name": "IMAP",
     "product_version_regex": ".*",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "rest_handler": "request_handler.handle_request",
     "fips_compliant": true,
     "latest_tested_versions": [
         "On-premise Outlook Web Access v14.3.301.0, Mailbox server Microsoft Exchange v14.3.123.0",
         "OAuth, Gmail December 12, 2023"
     ],
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "logo": "logo_splunk.svg",
     "logo_dark": "logo_splunk_dark.svg",
     "license": "Copyright (c) 2016-2026 Splunk Inc.",
@@ -569,22 +569,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "IMAPClient",
-                "input_file": "wheels/shared/IMAPClient-2.3.1-py2.py3-none-any.whl"
-            },
-            {
-                "module": "python_magic",
-                "input_file": "wheels/shared/python_magic-0.4.18-py2.py3-none-any.whl"
-            },
-            {
-                "module": "parse",
-                "input_file": "wheels/shared/parse-1.20.2-py2.py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
