@@ -1,4 +1,4 @@
-# File: imap_connector.py
+# This source file is imap_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
